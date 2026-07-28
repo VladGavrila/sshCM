@@ -95,6 +95,19 @@ struct SSHHost: Identifiable, Hashable {
         aliases.joined(separator: " ")
     }
 
+    /// The address to put on the clipboard for "copy IP": the literal
+    /// `HostName` when there is one, otherwise the primary alias — which is
+    /// what `ssh` itself would resolve for a host block without a `HostName`.
+    /// `nil` when neither yields anything usable.
+    var copyableAddress: String? {
+        let candidates = [hostName, aliases.first]
+        for candidate in candidates {
+            let trimmed = candidate?.trimmingCharacters(in: .whitespaces) ?? ""
+            if !trimmed.isEmpty { return trimmed }
+        }
+        return nil
+    }
+
     // MARK: - Import safety
 
     /// SSH directives an imported host could use to run arbitrary commands the

@@ -14,6 +14,8 @@ struct HostCardView: View {
     let onSetZone: (String?) -> Void
     let onToggleFavorite: () -> Void
     let onSetupKeyAuth: () -> Void
+    /// Double-click anywhere on the card body.
+    let onCopyIP: () -> Void
 
     @Environment(ReachabilityCache.self) private var reachCache
     @Environment(HostKeyBypassStore.self) private var bypassStore
@@ -158,6 +160,10 @@ struct HostCardView: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(hostTag?.color ?? Color.clear, lineWidth: 2)
         )
+        // Hit-test the card itself, not the 15pt gutter between cards, so a
+        // double-click in the gap doesn't copy a neighbour's address.
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .onTapGesture(count: 2, perform: onCopyIP)
         .padding(15)
         .contextMenu {
             Button(action: onEdit) {
@@ -166,8 +172,18 @@ struct HostCardView: View {
             Button(role: .destructive, action: onDelete) {
                 Label("Remove", systemImage: "trash")
             }
-            Button(action: onSetupKeyAuth) {
-                Label("Set Up Key Authentication…", systemImage: "key.horizontal.fill")
+            // Same gate as the key glyph in the header: only offer this where
+            // we've actually detected the host still wants a password.
+            if needsKeyAuthSetup {
+                Button(action: onSetupKeyAuth) {
+                    Label("Set Up Key Authentication…", systemImage: "key.horizontal.fill")
+                }
+            }
+            if let address = host.copyableAddress {
+                Divider()
+                Button(action: onCopyIP) {
+                    Label("Copy \(address)", systemImage: "doc.on.doc")
+                }
             }
             if !zonesStore.zones.isEmpty {
                 Divider()

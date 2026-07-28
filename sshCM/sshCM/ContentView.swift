@@ -781,7 +781,8 @@ struct ContentView: View {
                             onConnectSMB: { connectSMB(to: host) },
                             onSetZone: { setZone($0, for: host) },
                             onToggleFavorite: { toggleFavorite(host) },
-                            onSetupKeyAuth: { enqueueSeed(host: host, userOverride: nil) }
+                            onSetupKeyAuth: { enqueueSeed(host: host, userOverride: nil) },
+                            onCopyIP: { HostClipboard.copyAddress(of: host) }
                         )
                     }
                 }
@@ -807,7 +808,8 @@ struct ContentView: View {
                     onConnectSMB: { connectSMB(to: host) },
                     onSetZone: { setZone($0, for: host) },
                     onToggleFavorite: { toggleFavorite(host) },
-                    onSetupKeyAuth: { enqueueSeed(host: host, userOverride: nil) }
+                    onSetupKeyAuth: { enqueueSeed(host: host, userOverride: nil) },
+                    onCopyIP: { HostClipboard.copyAddress(of: host) }
                 )
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.visible)

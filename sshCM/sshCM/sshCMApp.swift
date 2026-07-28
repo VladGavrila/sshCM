@@ -298,12 +298,7 @@ struct sshCMApp: App {
                 pb.setString("ssh \(alias)", forType: .string)
             },
             onCopyIP: { host in
-                let value = host.hostName?.trimmingCharacters(in: .whitespaces)
-                    ?? host.aliases.first?.trimmingCharacters(in: .whitespaces)
-                guard let value, !value.isEmpty else { return }
-                let pb = NSPasteboard.general
-                pb.clearContents()
-                pb.setString(value, forType: .string)
+                HostClipboard.copyAddress(of: host)
             },
             onDelete: { host in
                 Self.surfaceMainWindow()

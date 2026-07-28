@@ -2,6 +2,14 @@
 
 All notable changes to **sshCM** ("SSH Config Manager") are documented here, newest first. Each entry corresponds to a [GitHub release](https://github.com/VladGavrila/sshCM/releases).
 
+## [2.2.0] — 2026-07-27
+
+### Added
+- **Double-click a host to copy its address.** Double-clicking anywhere on a card (grid view) or a row (list view) copies the host's `HostName` to the clipboard — or its primary alias when the host has no `HostName` — ready to paste into a browser, Screen Sharing, or another terminal. The same action is also in each host's right-click menu, labelled with the exact value it will copy, and matches what ⌘C already does on the selected host in the Command Palette.
+
+### Fixed
+- **"Set Up Key Authentication…" no longer appears in every host's right-click menu.** It now shows only for hosts sshCM has actually detected as still requiring a password — the same condition that puts the orange key badge on the card or row.
+
 ## [2.1.0] — 2026-07-10
 
 ### Added
@@ -248,6 +256,7 @@ All notable changes to **sshCM** ("SSH Config Manager") are documented here, new
   - **Configure terminal** in Settings (defaults to Terminal.app).
 - Config handling preserves structure: atomic `0600` writes, `~/.ssh` created `0700` if missing, and comments, blank lines, global directives, `Include`/`Match` blocks, and unknown keys round-trip verbatim.
 
+[2.2.0]: https://github.com/VladGavrila/sshCM/releases/tag/v2.2.0
 [2.1.0]: https://github.com/VladGavrila/sshCM/releases/tag/v2.1.0
 [2.0.0]: https://github.com/VladGavrila/sshCM/releases/tag/v2.0.0
 [1.16.1]: https://github.com/VladGavrila/sshCM/releases/tag/v1.16.1

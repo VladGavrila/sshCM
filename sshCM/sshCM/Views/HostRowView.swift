@@ -14,6 +14,8 @@ struct HostRowView: View {
     let onSetZone: (String?) -> Void
     let onToggleFavorite: () -> Void
     let onSetupKeyAuth: () -> Void
+    /// Double-click anywhere on the row.
+    let onCopyIP: () -> Void
 
     @Environment(ReachabilityCache.self) private var reachCache
     @Environment(HostKeyBypassStore.self) private var bypassStore
@@ -183,6 +185,7 @@ struct HostRowView: View {
         .padding(.vertical, 7)
         .padding(.horizontal, 14)
         .contentShape(Rectangle())
+        .onTapGesture(count: 2, perform: onCopyIP)
         .contextMenu {
             Button(action: onEdit) {
                 Label("Edit", systemImage: "pencil")
@@ -190,8 +193,18 @@ struct HostRowView: View {
             Button(role: .destructive, action: onDelete) {
                 Label("Remove", systemImage: "trash")
             }
-            Button(action: onSetupKeyAuth) {
-                Label("Set Up Key Authentication…", systemImage: "key.horizontal.fill")
+            // Same gate as the key glyph in the row: only offer this where
+            // we've actually detected the host still wants a password.
+            if needsKeyAuthSetup {
+                Button(action: onSetupKeyAuth) {
+                    Label("Set Up Key Authentication…", systemImage: "key.horizontal.fill")
+                }
+            }
+            if let address = host.copyableAddress {
+                Divider()
+                Button(action: onCopyIP) {
+                    Label("Copy \(address)", systemImage: "doc.on.doc")
+                }
             }
             if !zonesStore.zones.isEmpty {
                 Divider()
