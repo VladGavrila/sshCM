@@ -2,6 +2,11 @@
 
 All notable changes to **sshCM** ("SSH Config Manager") are documented here, newest first. Each entry corresponds to a [GitHub release](https://github.com/VladGavrila/sshCM/releases).
 
+## [2.2.1] — 2026-12-08
+
+### Fixed
+- **You can no longer end up with two or more main windows.** The main window is now a single-instance window instead of a multi-window group, so nothing — the Dock icon, the menu-bar item, the main-window hotkey, ⌘N, "Check for Updates…", or palette edit/delete — can create a second one; they all bring the existing window forward. Relaunching the app from Finder or Spotlight while it's running, with the window hidden, also no longer opens an extra window alongside the one it surfaces. The Settings window is now excluded when sshCM looks for its main window, so it can't be mistaken for it.
+
 ## [2.2.0] — 2026-07-27
 
 ### Added
@@ -256,6 +261,7 @@ All notable changes to **sshCM** ("SSH Config Manager") are documented here, new
   - **Configure terminal** in Settings (defaults to Terminal.app).
 - Config handling preserves structure: atomic `0600` writes, `~/.ssh` created `0700` if missing, and comments, blank lines, global directives, `Include`/`Match` blocks, and unknown keys round-trip verbatim.
 
+[2.2.1]: https://github.com/VladGavrila/sshCM/releases/tag/v2.2.1
 [2.2.0]: https://github.com/VladGavrila/sshCM/releases/tag/v2.2.0
 [2.1.0]: https://github.com/VladGavrila/sshCM/releases/tag/v2.1.0
 [2.0.0]: https://github.com/VladGavrila/sshCM/releases/tag/v2.0.0

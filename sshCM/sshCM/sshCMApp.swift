@@ -17,8 +17,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         // Clicking the Dock icon (or relaunching) re-surfaces the hidden main window
         // instead of leaving the user with a running-but-windowless app.
+        // Return false: we've handled the reopen ourselves. Returning true asks
+        // AppKit/SwiftUI to also run the default behavior, which — because the
+        // main window is hidden (`hasVisibleWindows == false`) — is to open a
+        // window of its own alongside the one we just surfaced.
         MainWindowCloseGuard.surfaceMainWindow()
-        return true
+        return false
     }
 }
 
@@ -39,9 +43,10 @@ final class MainWindowCloseGuard: NSObject, NSWindowDelegate {
     /// `window.canBecomeMain` can go false once the window is hidden via
     /// `orderOut` (it's not a *visible* main-capable window anymore), which
     /// made every "find the main window" lookup miss the hidden window and
-    /// fall through to `MainWindowOpener.open?()` — and `openWindow(id:)`
-    /// creates a brand-new window every time it's called, with no
-    /// deduplication, so each miss left behind one more orphaned window.
+    /// fall through to `MainWindowOpener.open?()`. (Back when the scene was a
+    /// `WindowGroup`, each such miss created one more orphaned window; the
+    /// scene is now a single-instance `Window`, so a miss is harmless, but
+    /// tracking still lets us deminiaturize/unhide without a round-trip.)
     private static weak var trackedWindow: NSWindow?
 
     private weak var forwardingDelegate: NSWindowDelegate?
@@ -55,11 +60,20 @@ final class MainWindowCloseGuard: NSObject, NSWindowDelegate {
         guards.append(guardDelegate)
     }
 
-    /// Installs the guard on every eligible main window (skips the command palette).
+    /// Installs the guard on every eligible main window (skips the command
+    /// palette and Settings). Settings is a titled window that can also become
+    /// main; without the exclusion, a pass that runs while it's open would make
+    /// it the tracked "main window" and hide-on-close it too.
     static func installOnMainWindows() {
-        for window in NSApp.windows where window.canBecomeMain && !(window is CommandPalettePanel) {
+        for window in NSApp.windows where isMainWindowCandidate(window) {
             install(on: window)
         }
+    }
+
+    private static func isMainWindowCandidate(_ window: NSWindow) -> Bool {
+        guard window.canBecomeMain, !(window is CommandPalettePanel) else { return false }
+        // SwiftUI's `Settings` scene window: "com_apple_SwiftUI_Settings_window".
+        return window.identifier?.rawValue.contains("Settings") != true
     }
 
     /// The app's single main window, if one has ever been created — whether
@@ -69,9 +83,7 @@ final class MainWindowCloseGuard: NSObject, NSWindowDelegate {
     @MainActor
     static var mainWindow: NSWindow? {
         if let trackedWindow { return trackedWindow }
-        return NSApp.windows.first { window in
-            window.canBecomeMain && !(window is CommandPalettePanel)
-        }
+        return NSApp.windows.first(where: isMainWindowCandidate)
     }
 
     @MainActor
@@ -133,7 +145,12 @@ struct sshCMApp: App {
     }
 
     var body: some Scene {
-        WindowGroup(id: "main") {
+        // `Window`, not `WindowGroup`: a WindowGroup is a multi-window scene, so
+        // every path that asks for "the main window" — `openWindow(id:)`, the
+        // default Dock-reopen handling, window tabs, state restoration — is free
+        // to create another one. A `Window` scene is unique by construction:
+        // `openWindow(id: "main")` just brings the existing window forward.
+        Window("SSH Config Manager", id: "main") {
             ContentView()
                 .environment(store)
                 .environment(tags)
